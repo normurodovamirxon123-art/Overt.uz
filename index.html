@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OVERT.UZ — Liquid Glass Atelier</title>
+  <style>
+    :root {
+      --bg: #0a0908;
+      --bg-2: #15120f;
+      --surface: rgba(255, 248, 238, 0.08);
+      --surface-strong: rgba(255, 248, 238, 0.16);
+      --text: #f5efe6;
+      --muted: #b5a99b;
+      --border: rgba(245, 232, 212, 0.18);
+      --accent: #e5c69a;
+      --accent-ink: #16120d;
+      --rail: linear-gradient(180deg, #ede5d9 0%, #988c7e 50%, #4d453d 100%);
+      --ribbon-a: rgba(214, 174, 124, 0.24);
+      --ribbon-b: rgba(120, 92, 64, 0.16);
+      --shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
+      --mannequin-fill: rgba(245, 239, 230, 0.09);
+      --mannequin-stroke: rgba(229, 198, 154, 0.35);
+    }
+    html[data-theme="light"] {
+      --bg: #ebe6de;
+      --bg-2: #f7f3ec;
+      --surface: rgba(255, 255, 255, 0.66);
+      --surface-strong: rgba(255, 255, 255, 0.92);
+      --text: #1c1916;
+      --muted: #665d53;
+      --border: rgba(28, 25, 22, 0.15);
+      --accent: #b88b52;
+      --accent-ink: #fffaf2;
+      --rail: linear-gradient(180deg, #ffffff 0%, #b9b2a8 52%, #766f66 100%);
+      --ribbon-a: rgba(255, 252, 246, 0.92);
+      --ribbon-b: rgba(182, 158, 132, 0.34);
+      --shadow: 0 18px 44px rgba(46, 36, 24, 0.15);
+      --mannequin-fill: rgba(28, 25, 22, 0.07);
+      --mannequin-stroke: rgba(184, 139, 82, 0.45);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 90% 60% at 15% 10%, var(--ribbon-a), transparent 62%),
+        radial-gradient(ellipse 85% 70% at 85% 30%, var(--ribbon-b), transparent 65%);
+      overflow-x: hidden;
+      padding-bottom: 96px;
+    }
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 12px 14px;
+      background: rgba(12, 11, 10, 0.68);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    html[data-theme="light"] .topbar { background: rgba(244, 239, 232, 0.8); }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; letter-spacing: 0.12em; font-size: 0.95rem; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .pill-btn, .theme-btn {
+      height: 36px; padding: 0 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-weight: 800; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .theme-icon {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--accent); color: var(--accent-ink);
+      display: grid; place-items: center; font-size: 0.75rem;
+    }
+    .view { display: none; max-width: 1160px; margin: 0 auto; padding: 14px; }
+    .view.active { display: block; animation: fadeIn 0.24s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* RAIL */
+    .rail-head { display: flex; justify-content: space-between; font-size: 0.75rem; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+    .rail-stage { position: relative; padding: 26px 0 12px; overflow: hidden; }
+    .rail-bar { position: absolute; top: 46px; left: 0; right: 0; height: 9px; background: var(--rail); z-index: 1; border-radius: 999px; }
+    .rail-track {
+      position: relative; z-index: 2; display: flex; gap: 16px;
+      padding: 0 28vw 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    }
+    .rail-track::-webkit-scrollbar { display: none; }
+    .slot {
+      flex: 0 0 190px; scroll-snap-align: center;
+      display: flex; flex-direction: column; align-items: center; cursor: pointer;
+      transform: scale(0.84); opacity: 0.55; transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .slot.active { transform: scale(1.06); opacity: 1; }
+    .hook { width: 88px; height: 36px; margin-bottom: -8px; color: var(--accent); }
+    .item-box {
+      width: 180px; height: 225px; border-radius: 22px;
+      background: radial-gradient(circle at 50% 22%, rgba(255,255,255,0.08), var(--bg-2) 78%);
+      border: 1px solid var(--border);
+      display: grid; place-items: center; position: relative; overflow: hidden;
+    }
+    .item-price {
+      position: absolute; bottom: 10px; left: 10px;
+      padding: 4px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
+      background: rgba(12,11,10,0.82); color: #f5efe6; border: 1px solid rgba(255,255,255,0.14);
+    }
+    .center-info { text-align: center; margin-top: 4px; }
+    .center-info h1 { margin: 4px 0; font-size: clamp(1.5rem, 4.5vw, 2.3rem); }
+    .muted { color: var(--muted); }
+
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+    .chip {
+      padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .card { border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .thumb {
+      height: 165px; border-radius: 16px;
+      background: radial-gradient(circle at 50% 25%, rgba(255,255,255,0.07), var(--bg-2) 80%);
+      border: 1px solid var(--border); display: grid; place-items: center; cursor: pointer;
+    }
+    .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+    .swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); cursor: pointer; padding: 0; }
+    .swatch.active { box-shadow: 0 0 0 2px var(--accent); transform: scale(1.12); }
+
+    .btn {
+      padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--surface-strong); color: var(--text); font-weight: 800; font-size: 0.82rem; cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .arrow { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1.1rem; cursor: pointer; }
+
+    /* MANNEQUIN */
+    .man-grid { display: grid; grid-template-columns: 1fr 1.12fr; gap: 18px; align-items: start; }
+    @media (max-width: 820px) { .man-grid { grid-template-columns: 1fr; } }
+    .man-stage {
+      border-radius: 28px; padding: 20px; min-height: 540px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; background: radial-gradient(circle at 50% 20%, var(--ribbon-a), var(--bg-2) 72%);
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    .man-canvas { position: relative; width: 280px; height: 460px; }
+    .man-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .man-summary {
+      margin-top: 10px; width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); font-size: 0.84rem;
+    }
+    .pick-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    select, input {
+      padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-2); color: var(--text); outline: none; font-size: 0.86rem;
+    }
+
+    /* DRAWER */
+    .drawer-bg { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.62); display: none; justify-content: flex-end; }
+    .drawer-bg.open { display: flex; }
+    .drawer { width: min(440px, 100%); height: 100%; background: var(--bg-2); border-left: 1px solid var(--border); padding: 18px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+
+    /* BOTTOM NAV */
+    .dock-wrap { position: fixed; left: 0; right: 0; bottom: 12px; z-index: 60; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
+    .dock { pointer-events: auto; display: grid; grid-template-columns: repeat(3, 1fr); width: min(440px, 100%); padding: 5px; border-radius: 999px; gap: 4px; }
+    .dock-btn { border: 0; background: transparent; color: var(--text); font-weight: 800; font-size: 0.82rem; padding: 10px; border-radius: 999px; cursor: pointer; }
+    .dock-btn.active { background: var(--accent); color: var(--accent-ink); }
+
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-10px); z-index: 95;
+      padding: 10px 16px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+      font-weight: 900; font-size: 0.82rem; opacity: 0; pointer-events: none; transition: all 0.22s ease; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="dot"></span><span>OVERT.UZ</span></div>
+    <div class="top-actions">
+      <button id="soundBtn" class="pill-btn" type="button">🔊 Ovoz</button>
+      <button id="themeBtn" class="theme-btn" type="button">
+        <span id="themeIcon" class="theme-icon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+      <button id="bagBtn" class="pill-btn" type="button">Savat (<span id="bagCount">0</span>)</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- VIEW 1: RAIL + CATALOG -->
+  <section id="view-rail" class="view active">
+    <div class="rail-head">
+      <span>VESHALKA • ATELIER 2026</span>
+      <span id="railCounter">01 / 24</span>
+    </div>
+    <div class="rail-stage">
+      <div class="rail-bar"></div>
+      <div id="railTrack" class="rail-track"></div>
+    </div>
+    <div class="center-info">
+      <h1 id="activeName"></h1>
+      <p id="activeMeta" class="muted" style="margin:0 0 12px"></p>
+      <div style="display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap">
+        <button id="prevRail" class="arrow" type="button">←</button>
+        <button id="tryOnActiveBtn" class="btn primary" type="button">MANEKENGA KIYDIRISH</button>
+        <button id="addActiveBtn" class="btn" type="button">+ Savat</button>
+        <button id="nextRail" class="arrow" type="button">→</button>
+      </div>
+    </div>
+
+    <div class="chips" id="catChips">
+      <button class="chip active" data-cat="all" type="button">Barchasi (24)</button>
+      <button class="chip" data-cat="top" type="button">Ustki kiyim</button>
+      <button class="chip" data-cat="bottom" type="button">Shim</button>
+      <button class="chip" data-cat="shoe" type="button">Oyoq kiyim</button>
+      <button class="chip" data-cat="hat" type="button">Shapka & Kepka</button>
+      <button class="chip" data-cat="glove" type="button">Qo‘lqop</button>
+      <button class="chip" data-cat="belt" type="button">Kamar</button>
+      <button class="chip" data-cat="acc" type="button">Soat & Sumka</button>
+    </div>
+
+    <div id="catalogGrid" class="grid"></div>
+  </section>
+
+  <!-- VIEW 2: MANNEQUIN TRY-ON -->
+  <section id="view-mannequin" class="view">
+    <div class="man-grid">
+      <div class="man-stage glass">
+        <div class="muted" style="font-size:0.74rem;letter-spacing:0.14em;margin-bottom:6px">VIRTUAL MANEKEN • TRY-ON</div>
+        <div class="man-canvas">
+          <svg class="man-svg" viewBox="0 0 280 460" fill="none">
+            <!-- Pedestal -->
+            <ellipse cx="140" cy="442" rx="76" ry="11" fill="var(--mannequin-fill)" stroke="var(--mannequin-stroke)" stroke-width="1.5"/>
+            <rect x="132" y="408" width="16" height="34" rx="4" fill="var(--mannequin-fill)" stroke="var(--mannequin-stroke)" stroke-width="1.5"/>
+            <!-- Head & Neck -->
+            <ellipse cx="140" cy="56" rx="25" ry="32" fill="var(--mannequin-fill)" stroke="var(--mannequin-stroke)" stroke-width="1.8"/>
+            <path d="M128 84h24v26h-24z" fill="var(--mannequin-fill)" stroke="var(--mannequin-stroke)" stroke-width="1.6"/>
+            <!-- Torso skeleton -->
+            <path d="M84 114c18-8 36-8 56-8s38 0 56 8l12 114-24 6-8-58h-72l-8 58-24-6 12-114z" fill="var(--mannequin-fill)" stroke="var(--mannequin-stroke)" stroke-width="1.6"/>
+            <!-- Legs skeleton -->
+            <path d="M98 228h36l-4 176h-26l-6-176zm48 0h36l-6 176h-26l-4-176z" fill="var(--mannequin-fill)" stroke="var(--mannequin-stroke)" stroke-width="1.6"/>
+          </svg>
+
+          <!-- Bottom / Pants -->
+          <svg id="layerBottom" class="man-svg" viewBox="0 0 280 460"></svg>
+          <!-- Top / Jacket / Hoodie -->
+          <svg id="layerTop" class="man-svg" viewBox="0 0 280 460"></svg>
+          <!-- Belt -->
+          <svg id="layerBelt" class="man-svg" viewBox="0 0 280 460"></svg>
+          <!-- Gloves -->
+          <svg id="layerGlove" class="man-svg" viewBox="0 0 280 460"></svg>
+          <!-- Hat / Cap -->
+          <svg id="layerHat" class="man-svg" viewBox="0 0 280 460"></svg>
+          <!-- Shoes -->
+          <svg id="layerShoe" class="man-svg" viewBox="0 0 280 460"></svg>
+          <!-- Accessory (Watch / Bag) -->
+          <svg id="layerAcc" class="man-svg" viewBox="0 0 280 460"></svg>
+        </div>
+        <div class="man-summary">
+          <span class="muted">Obraz narxi:</span>
+          <strong id="outfitTotal">0 so‘m</strong>
+        </div>
+      </div>
+
+      <div class="glass" style="border-radius:26px;padding:16px">
+        <h2 style="margin:0 0 6px">Kiyim kiydirib ko‘rish</h2>
+        <p class="muted" style="margin:0 0 14px;font-size:0.86rem">Har bir qismni almashtiring, rangini o‘zgartiring va obrazni bitta tugmada savatga qo‘shing.</p>
+        <div id="manControls"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <select id="manSize" style="flex:1">
+            <option value="S">Razmer: S</option>
+            <option value="M">Razmer: M</option>
+            <option value="L" selected>Razmer: L</option>
+            <option value="XL">Razmer: XL</option>
+          </select>
+          <button id="addOutfitBtn" class="btn primary" style="flex:2" type="button">OBRAZNI SAVATGA QO‘SHISH</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: ORDERS -->
+  <section id="view-orders" class="view">
+    <div class="glass" style="border-radius:26px;padding:18px">
+      <h2 style="margin:0 0 8px">Buyurtmalar</h2>
+      <p class="muted" style="margin:0 0 14px;font-size:0.86rem">
+        GitHub Pages statik hosting bo‘lgani uchun buyurtmalar avval brauzerda saqlanadi. Telegram botingizga real vaqtda yuborish uchun quyida Bot Token va Chat ID kiriting.
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:14px">
+        <input id="tgTokenInput" placeholder="Bot Token (ixtiyoriy)" />
+        <input id="tgChatInput" placeholder="Chat ID (ixtiyoriy)" />
+        <button id="saveTgBtn" class="btn" type="button">Saqlash</button>
+      </div>
+      <div id="ordersList"></div>
+    </div>
+  </section>
+
+  <!-- CART DRAWER -->
+  <div id="cartDrawer" class="drawer-bg">
+    <div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Savat</h3>
+        <button id="closeCart" class="arrow" type="button">✕</button>
+      </div>
+      <div id="cartList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <input id="customerName" placeholder="Ismingiz va telefon (+998...)" />
+      <div style="display:flex;gap:8px">
+        <input id="promoInput" style="flex:1" placeholder="STYLE10 / VIP20" />
+        <button id="applyPromo" class="btn" type="button">Qo‘llash</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-weight:900">
+        <span>Jami:</span><span id="cartTotal">0 so‘m</span>
+      </div>
+      <button id="checkoutBtn" class="btn primary" type="button">Buyurtma berish</button>
+    </div>
+  </div>
+
+  <nav class="dock-wrap">
+    <div class="dock glass">
+      <button class="dock-btn active" data-view="rail" type="button">Veshalka</button>
+      <button class="dock-btn" data-view="mannequin" type="button">Maneken</button>
+      <button class="dock-btn" data-view="orders" type="button">Buyurtmalar</button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      const SoundFX = (function () {
+        let ctx = null, on = true;
+        try { on = localStorage.getItem('overt_sound') !== 'off'; } catch (e) {}
+        function tone(f, d, t, v) {
+          if (!on) return;
+          try {
+            if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+            if (ctx.state === 'suspended') ctx.resume().catch(function () {});
+            const now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = t || 'sine'; o.frequency.setValueAtTime(f, now);
+            g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(v || 0.06, now + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+            o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + d + 0.02);
+          } catch (e) {}
+        }
+        return {
+          slide: function () { tone(430, 0.05, 'sine', 0.04); },
+          click: function () { tone(640, 0.06, 'triangle', 0.06); },
+          add: function () { tone(587, 0.09, 'triangle', 0.07); setTimeout(function () { tone(880, 0.14, 'sine', 0.07); }, 65); },
+          win: function () { [523,659,784].forEach(function (x, i) { setTimeout(function () { tone(x,0.14,'triangle',0.07); }, i*80); }); },
+          isOn: function () { return on; },
+          toggle: function () { on = !on; try { localStorage.setItem('overt_sound', on ? 'on' : 'off'); } catch (e) {} if (on) SoundFX.add(); return on; }
+        };
+      })();
+
+      const COLORS = [
+        { key: 'black', name: 'Qora', hex: '#232327' },
+        { key: 'cream', name: 'Krem', hex: '#e7decb' },
+        { key: 'olive', name: 'Zaytun', hex: '#5a6b4c' },
+        { key: 'navy', name: "To'q ko'k", hex: '#243c68' },
+        { key: 'burgundy', name: 'Bordo', hex: '#7a2536' },
+        { key: 'tan', name: 'Konyak', hex: '#9c6b42' },
+        { key: 'slate', name: 'Grafit', hex: '#4c545e' }
+      ];
+
+      const ITEMS = [
+        { id: 1, cat: 'top', shape: 'hoodie', name: 'Transit Xudi', price: 360000, color: 0 },
+        { id: 2, cat: 'top', shape: 'bomber', name: 'Bomber Kurtka', price: 490000, color: 2 },
+        { id: 3, cat: 'top', shape: 'shirt', name: 'Oxford Ko‘ylak', price: 290000, color: 1 },
+        { id: 4, cat: 'top', shape: 'tee', name: 'Oversayz Futbolka', price: 185000, color: 3 },
+        { id: 5, cat: 'top', shape: 'coat', name: 'Palto Atelier', price: 780000, color: 6 },
+        { id: 6, cat: 'top', shape: 'polo', name: 'Triko Polo', price: 245000, color: 4 },
+        { id: 7, cat: 'bottom', shape: 'baggy', name: 'Baggy Jinsi', price: 350000, color: 3 },
+        { id: 8, cat: 'bottom', shape: 'classic', name: 'Klassik Shim', price: 390000, color: 0 },
+        { id: 9, cat: 'bottom', shape: 'cargo', name: 'Kargo Shim', price: 370000, color: 2 },
+        { id: 10, cat: 'bottom', shape: 'chinos', name: 'Chinos Shim', price: 310000, color: 5 },
+        { id: 11, cat: 'shoe', shape: 'sneaker', name: 'Retro Krossovka', price: 540000, color: 1 },
+        { id: 12, cat: 'shoe', shape: 'loafer', name: 'Charm Lofer', price: 620000, color: 5 },
+        { id: 13, cat: 'shoe', shape: 'boot', name: 'Chelsea Botinka', price: 690000, color: 0 },
+        { id: 14, cat: 'hat', shape: 'beanie', name: 'Bini Shapka', price: 130000, color: 4 },
+        { id: 15, cat: 'hat', shape: 'cap', name: 'Kepka Atelier', price: 145000, color: 0 },
+        { id: 16, cat: 'hat', shape: 'bucket', name: 'Panama Shlyapa', price: 160000, color: 1 },
+        { id: 17, cat: 'glove', shape: 'leather', name: 'Charm Qo‘lqop', price: 195000, color: 0 },
+        { id: 18, cat: 'glove', shape: 'knit', name: 'Trikotaj Qo‘lqop', price: 120000, color: 6 },
+        { id: 19, cat: 'belt', shape: 'classic', name: 'Klassik Kamar', price: 175000, color: 5 },
+        { id: 20, cat: 'belt', shape: 'minimal', name: 'Minimal Kamar', price: 160000, color: 0 },
+        { id: 21, cat: 'acc', shape: 'watch', name: 'Mexanik Soat', price: 890000, color: 5 },
+        { id: 22, cat: 'acc', shape: 'bag', name: 'Krossbody Sumka', price: 280000, color: 0 },
+        { id: 23, cat: 'acc', shape: 'glasses', name: 'Polaroid Ko‘zoynak', price: 220000, color: 6 },
+        { id: 24, cat: 'acc', shape: 'scarf', name: 'Jun Sharf', price: 190000, color: 4 }
+      ];
+
+      function svgCard(it, hex, w, h) {
+        w = w || 126; h = h || 126;
+        const st = 'fill="' + hex + '" stroke="rgba(255,255,255,0.28)" stroke-width="2"';
+        if (it.cat === 'hat') {
+          if (it.shape === 'cap') return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 90"><path d="M26 56c0-22 15-34 34-34s34 12 34 34H26z" '+st+'/><path d="M56 56h50c4 0 5 8-2 10H24z" '+st+'/></svg>';
+          if (it.shape === 'bucket') return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 90"><path d="M36 24h48l6 34H30z" '+st+'/><ellipse cx="60" cy="58" rx="44" ry="10" '+st+'/></svg>';
+          return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 90"><path d="M28 58c0-24 14-38 32-38s32 14 32 38H28z" '+st+'/><rect x="24" y="54" width="72" height="14" rx="7" '+st+'/></svg>';
+        }
+        if (it.cat === 'bottom') {
+          if (it.shape === 'cargo') return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 120"><path d="M30 14h60l8 96H67l-7-56-7 56H22z" '+st+'/><rect x="24" y="56" width="14" height="22" rx="3" fill="#e5c69a" opacity=".5"/><rect x="82" y="56" width="14" height="22" rx="3" fill="#e5c69a" opacity=".5"/></svg>';
+          return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 120"><path d="M30 14h60l9 96H67l-7-58-7 58H21z" '+st+'/><line x1="60" y1="14" x2="60" y2="52" stroke="rgba(255,255,255,0.25)" stroke-width="2"/></svg>';
+        }
+        if (it.cat === 'shoe') {
+          if (it.shape === 'boot') return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 90"><path d="M36 16h34l6 42 28 8v14H24l12-64z" '+st+'/><rect x="24" y="72" width="80" height="9" rx="4" fill="#d8d1c7"/></svg>';
+          return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 90"><path d="M18 64h84v10H18z" fill="#d8d1c7"/><path d="M22 64c4-20 18-30 32-24l24 12 26 4v8H22z" '+st+'/></svg>';
+        }
+        if (it.cat === 'glove') {
+          return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 110"><path d="M34 74V36a6 6 0 0 1 12 0v18h4V26a6 6 0 0 1 12 0v28h4V30a6 6 0 0 1 12 0v26h4V40a6 6 0 0 1 12 0v34c0 16-12 24-28 24-18 0-28-8-28-24z" '+st+'/></svg>';
+        }
+        if (it.cat === 'belt') {
+          return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 140 60"><rect x="12" y="21" width="116" height="18" rx="6" '+st+'/><rect x="56" y="15" width="28" height="30" rx="5" fill="none" stroke="#e5c69a" stroke-width="4"/></svg>';
+        }
+        if (it.cat === 'acc') {
+          if (it.shape === 'bag') return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 110"><path d="M40 38a20 20 0 0 1 40 0" fill="none" stroke="#e5c69a" stroke-width="4"/><rect x="24" y="38" width="72" height="54" rx="12" '+st+'/><line x1="24" y1="58" x2="96" y2="58" stroke="#e5c69a" stroke-width="2.5"/></svg>';
+          if (it.shape === 'glasses') return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 80"><rect x="16" y="28" width="36" height="24" rx="8" '+st+'/><rect x="68" y="28" width="36" height="24" rx="8" '+st+'/><line x1="52" y1="36" x2="68" y2="36" stroke="#e5c69a" stroke-width="4"/></svg>';
+          if (it.shape === 'scarf') return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 100"><rect x="22" y="24" width="76" height="20" rx="9" '+st+'/><rect x="68" y="36" width="20" height="48" rx="8" '+st+'/></svg>';
+          return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 120"><rect x="44" y="6" width="32" height="22" rx="5" '+st+'/><rect x="44" y="92" width="32" height="22" rx="5" '+st+'/><circle cx="60" cy="60" r="32" fill="#171513" stroke="'+hex+'" stroke-width="8"/><circle cx="60" cy="60" r="4" fill="#e5c69a"/></svg>';
+        }
+        if (it.shape === 'coat') return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 120"><path d="M36 14h48l22 24-12 18-8-10v62H34V46l-8 10-12-18z" '+st+'/><line x1="60" y1="22" x2="60" y2="108" stroke="#e5c69a" stroke-width="2"/></svg>';
+        if (it.shape === 'bomber') return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 120"><path d="M34 22h52l26 22-14 22-10-10v44H32V56l-10 10-14-22z" '+st+'/><rect x="32" y="92" width="56" height="9" rx="4" fill="#e5c69a" opacity=".45"/></svg>';
+        return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 120"><path d="M35 20h50l25 22-14 18-10-9v52H34V51l-10 9-14-18z" '+st+'/></svg>';
+      }
+
+      function renderMannequinLayer(elId, it, hex) {
+        const el = document.getElementById(elId);
+        if (!it || !el) return;
+        const st = 'fill="'+hex+'" stroke="rgba(255,255,255,0.28)" stroke-width="1.6"';
+        if (elId === 'layerBottom') {
+          el.innerHTML = '<path d="M92 222h96l10 186h-42l-16-112-16 112H82l10-186z" '+st+'/>';
+        } else if (elId === 'layerTop') {
+          const h = it.shape === 'coat' ? 148 : 118;
+          el.innerHTML = '<path d="M76 112c22-10 42-12 64-12s42 2 64 12l26 30-20 72-24-8 8-56v'+h+'H86V142l8 56-24 8-20-72 26-30z" '+st+'/>';
+        } else if (elId === 'layerBelt') {
+          el.innerHTML = '<rect x="92" y="218" width="96" height="16" rx="5" '+st+'/><rect x="128" y="214" width="24" height="24" rx="4" fill="none" stroke="#e5c69a" stroke-width="3.5"/>';
+        } else if (elId === 'layerGlove') {
+          el.innerHTML = '<rect x="34" y="212" width="26" height="34" rx="11" '+st+'/><rect x="220" y="212" width="26" height="34" rx="11" '+st+'/>';
+        } else if (elId === 'layerHat') {
+          if (it.shape === 'cap') el.innerHTML = '<path d="M112 46c0-20 12-30 28-30s28 10 28 30h-56z" '+st+'/><path d="M138 46h46c5 0 5 7-2 9h-72z" '+st+'/>';
+          else el.innerHTML = '<path d="M114 48c0-22 11-34 26-34s26 12 26 34h-52z" '+st+'/><rect x="110" y="44" width="60" height="11" rx="5" '+st+'/>';
+        } else if (elId === 'layerShoe') {
+          el.innerHTML = '<path d="M74 402h56l8 16H70z" '+st+'/><path d="M150 402h56l4 16h-64z" '+st+'/>';
+        } else if (elId === 'layerAcc') {
+          if (it.shape === 'bag') el.innerHTML = '<path d="M104 128l72 96" stroke="#e5c69a" stroke-width="4" opacity=".85"/><rect x="158" y="212" width="44" height="34" rx="8" '+st+'/>';
+          else el.innerHTML = '<circle cx="80" cy="242" r="10" fill="#171513" stroke="#e5c69a" stroke-width="3"/>';
+        }
+      }
+
+      let activeRailIdx = 0, activeCat = 'all', cart = [], discount = 0, orders = [];
+      let tgToken = '', tgChat = '';
+      try {
+        orders = JSON.parse(localStorage.getItem('overt_orders') || '[]');
+        tgToken = localStorage.getItem('overt_tg_token') || '';
+        tgChat = localStorage.getItem('overt_tg_chat') || '';
+      } catch (e) {}
+
+      const outfit = { hat: 14, top: 1, belt: 19, glove: 17, bottom: 7, shoe: 11, acc: 21 };
+      function fmt(n) { return n.toLocaleString('uz-UZ') + " so‘m"; }
+      function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+      let toastT = null;
+      function toast(m) {
+        const el = document.getElementById('toast');
+        el.textContent = m; el.classList.add('show');
+        clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('show'); }, 1800);
+      }
+
+      let theme = 'dark';
+      try { theme = localStorage.getItem('overt_theme') || 'dark'; } catch (e) {}
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        document.getElementById('themeIcon').textContent = t === 'dark' ? '🌙' : '☀️';
+        document.getElementById('themeLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
+      }
+      applyTheme(theme);
+      document.getElementById('themeBtn').addEventListener('click', function () {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        applyTheme(theme);
+        try { localStorage.setItem('overt_theme', theme); } catch (e) {}
+        SoundFX.click();
+      });
+
+      const soundBtn = document.getElementById('soundBtn');
+      function syncSound() { soundBtn.textContent = SoundFX.isOn() ? '🔊 Ovoz' : "🔇 O'chiq"; }
+      syncSound();
+      soundBtn.addEventListener('click', function () { SoundFX.toggle(); syncSound(); });
+
+      function switchView(v) {
+        SoundFX.click();
+        document.querySelectorAll('.view').forEach(function (el) { el.classList.toggle('active', el.id === 'view-' + v); });
+        document.querySelectorAll('.dock-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === v); });
+        if (v === 'mannequin') renderMannequin();
+        if (v === 'orders') renderOrders();
+      }
+      document.querySelectorAll('.dock-btn').forEach(function (b) { b.addEventListener('click', function () { switchView(b.getAttribute('data-view')); }); });
+
+      const track = document.getElementById('railTrack');
+      const hookSvg = '<svg class="hook" viewBox="0 0 100 40" fill="none"><path d="M50 16c0-7 8-9 8-4 0 4-5 5-8 8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M10 36L50 16l40 20" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      function renderRail() {
+        track.innerHTML = ITEMS.map(function (it, i) {
+          return '<div class="slot '+(i===activeRailIdx?'active':'')+'" data-i="'+i+'">'+hookSvg+'<div class="item-box">'+svgCard(it, COLORS[it.color].hex, 128, 128)+'<span class="item-price">'+fmt(it.price)+'</span></div></div>';
+        }).join('');
+        const slots = Array.prototype.slice.call(track.querySelectorAll('.slot'));
+        slots.forEach(function (s, i) { s.addEventListener('click', function () { setRail(i, true); }); });
+      }
+      function setRail(i, scroll) {
+        activeRailIdx = (i + ITEMS.length) % ITEMS.length;
+        const slots = Array.prototype.slice.call(track.querySelectorAll('.slot'));
+        slots.forEach(function (s, idx) { s.classList.toggle('active', idx === activeRailIdx); });
+        const it = ITEMS[activeRailIdx];
+        document.getElementById('railCounter').textContent = pad(activeRailIdx + 1) + ' / ' + pad(ITEMS.length);
+        document.getElementById('activeName').textContent = it.name;
+        document.getElementById('activeMeta').textContent = COLORS[it.color].name + ' • ' + fmt(it.price);
+        if (scroll && slots[activeRailIdx]) {
+          const el = slots[activeRailIdx];
+          track.scrollTo({ left: el.offsetLeft - track.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' });
+        }
+        SoundFX.slide();
+      }
+      renderRail();
+      setRail(0, false);
+      document.getElementById('prevRail').addEventListener('click', function () { setRail(activeRailIdx - 1, true); });
+      document.getElementById('nextRail').addEventListener('click', function () { setRail(activeRailIdx + 1, true); });
+
+      function addToCart(item, size) {
+        const key = item.id + '-' + item.color + '-' + (size || 'L');
+        const found = cart.find(function (x) { return x.key === key; });
+        if (found) found.qty += 1;
+        else cart.push({ key: key, id: item.id, name: item.name, meta: COLORS[item.color].name + ' / ' + (size || 'L'), price: item.price, qty: 1 });
+        SoundFX.add();
+        updateBag();
+        toast(item.name + ' savatga qo‘shildi');
+      }
+      function updateBag() { document.getElementById('bagCount').textContent = cart.reduce(function (a, b) { return a + b.qty; }, 0); }
+
+      document.getElementById('addActiveBtn').addEventListener('click', function () { addToCart(ITEMS[activeRailIdx], 'L'); });
+      document.getElementById('tryOnActiveBtn').addEventListener('click', function () {
+        const it = ITEMS[activeRailIdx];
+        outfit[it.cat] = it.id;
+        switchView('mannequin');
+      });
+
+      function renderCatalog() {
+        const list = ITEMS.filter(function (x) { return activeCat === 'all' || x.cat === activeCat; });
+        document.getElementById('catalogGrid').innerHTML = list.map(function (it) {
+          const sw = COLORS.map(function (c, idx) {
+            return '<button class="swatch '+(idx===it.color?'active':'')+'" type="button" style="background:'+c.hex+'" data-id="'+it.id+'" data-c="'+idx+'"></button>';
+          }).join('');
+          return '<article class="card glass"><div class="thumb" data-try="'+it.id+'">'+svgCard(it, COLORS[it.color].hex, 114, 114)+'</div>'+
+            '<strong>'+it.name+'</strong><small class="muted">'+COLORS[it.color].name+' • '+fmt(it.price)+'</small>'+
+            '<div class="swatches">'+sw+'</div>'+
+            '<div style="display:flex;gap:6px"><button class="btn" style="flex:1" type="button" data-try="'+it.id+'">Kiydir</button><button class="btn primary" style="flex:1" type="button" data-add="'+it.id+'">+ Savat</button></div></article>';
+        }).join('');
+        document.querySelectorAll('[data-c]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const it = ITEMS.find(function (x) { return x.id === Number(b.getAttribute('data-id')); });
+            it.color = Number(b.getAttribute('data-c'));
+            SoundFX.click(); renderCatalog(); renderRail(); setRail(activeRailIdx, false);
+          });
+        });
+        document.querySelectorAll('[data-try]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const it = ITEMS.find(function (x) { return x.id === Number(b.getAttribute('data-try')); });
+            outfit[it.cat] = it.id;
+            switchView('mannequin');
+          });
+        });
+        document.querySelectorAll('[data-add]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const it = ITEMS.find(function (x) { return x.id === Number(b.getAttribute('data-add')); });
+            addToCart(it, 'L');
+          });
+        });
+      }
+      document.querySelectorAll('#catChips .chip').forEach(function (b) {
+        b.addEventListener('click', function () {
+          activeCat = b.getAttribute('data-cat');
+          document.querySelectorAll('#catChips .chip').forEach(function (x) { x.classList.toggle('active', x === b); });
+          SoundFX.click(); renderCatalog();
+        });
+      });
+      renderCatalog();
+
+      const SLOTS = [
+        ['hat', 'Shapka / Kepka', 'layerHat'],
+        ['top', 'Ustki kiyim', 'layerTop'],
+        ['belt', 'Kamar', 'layerBelt'],
+        ['glove', 'Qo‘lqop', 'layerGlove'],
+        ['bottom', 'Shim', 'layerBottom'],
+        ['shoe', 'Oyoq kiyim', 'layerShoe'],
+        ['acc', 'Aksessuar', 'layerAcc']
+      ];
+      function renderMannequin() {
+        const box = document.getElementById('manControls');
+        box.innerHTML = SLOTS.map(function (row) {
+          const cat = row[0], label = row[1];
+          const opts = ITEMS.filter(function (x) { return x.cat === cat; }).map(function (x) {
+            return '<option value="'+x.id+'" '+(outfit[cat]===x.id?'selected':'')+'>'+x.name+' ('+fmt(x.price)+')</option>';
+          }).join('');
+          return '<div class="pick-row"><span style="font-size:0.84rem;font-weight:700">'+label+'</span><select data-slot="'+cat+'">'+opts+'</select></div>';
+        }).join('');
+        box.querySelectorAll('select[data-slot]').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            outfit[sel.getAttribute('data-slot')] = Number(sel.value);
+            SoundFX.click(); drawMannequinLayers();
+          });
+        });
+        drawMannequinLayers();
+      }
+      function drawMannequinLayers() {
+        let sum = 0;
+        SLOTS.forEach(function (row) {
+          const cat = row[0], layerId = row[2];
+          const it = ITEMS.find(function (x) { return x.id === outfit[cat]; });
+          if (it) {
+            sum += it.price;
+            renderMannequinLayer(layerId, it, COLORS[it.color].hex);
+          }
+        });
+        document.getElementById('outfitTotal').textContent = fmt(sum);
+      }
+      document.getElementById('addOutfitBtn').addEventListener('click', function () {
+        const sz = document.getElementById('manSize').value;
+        SLOTS.forEach(function (row) {
+          const it = ITEMS.find(function (x) { return x.id === outfit[row[0]]; });
+          if (it) addToCart(it, sz);
+        });
+        toast('Butun obraz savatga qo‘shildi');
+      });
+
+      function renderCart() {
+        const el = document.getElementById('cartList');
+        if (!cart.length) { el.innerHTML = '<p class="muted">Savat bo‘sh</p>'; document.getElementById('cartTotal').textContent = fmt(0); return; }
+        el.innerHTML = cart.map(function (i) {
+          return '<div class="cart-item"><div><strong>'+i.name+'</strong><div class="muted" style="font-size:0.78rem">'+i.meta+' × '+i.qty+'</div></div><b>'+fmt(i.price*i.qty)+'</b></div>';
+        }).join('');
+        const sub = cart.reduce(function (a, b) { return a + b.price * b.qty; }, 0);
+        const total = Math.round(sub * (1 - discount));
+        document.getElementById('cartTotal').textContent = discount ? fmt(total) + ' (-' + Math.round(discount*100) + '%)' : fmt(total);
+      }
+      document.getElementById('bagBtn').addEventListener('click', function () { SoundFX.click(); renderCart(); document.getElementById('cartDrawer').classList.add('open'); });
+      document.getElementById('closeCart').addEventListener('click', function () { document.getElementById('cartDrawer').classList.remove('open'); });
+      document.getElementById('applyPromo').addEventListener('click', function () {
+        const c = document.getElementById('promoInput').value.trim().toUpperCase();
+        if (c === 'VIP20') { discount = 0.2; SoundFX.win(); toast('VIP20 (-20%)'); }
+        else if (c === 'STYLE10') { discount = 0.1; SoundFX.win(); toast('STYLE10 (-10%)'); }
+        else { discount = 0; toast('Noto‘g‘ri kod'); }
+        renderCart();
+      });
+      document.getElementById('checkoutBtn').addEventListener('click', async function () {
+        if (!cart.length) return toast('Savat bo‘sh');
+        const who = document.getElementById('customerName').value.trim() || 'Mijoz';
+        const sub = cart.reduce(function (a, b) { return a + b.price * b.qty; }, 0);
+        const total = Math.round(sub * (1 - discount));
+        const order = { id: 'OV-' + Date.now().toString().slice(-5), who: who, total: total, items: cart.map(function (x) { return x.name + ' ('+x.meta+') x'+x.qty; }), time: new Date().toLocaleString('uz-UZ') };
+        orders.unshift(order);
+        try { localStorage.setItem('overt_orders', JSON.stringify(orders)); } catch (e) {}
+        if (tgToken && tgChat) {
+          const text = 'Yangi buyurtma ' + order.id + '\nMijoz: ' + order.who + '\nJami: ' + fmt(order.total) + '\n' + order.items.join('\n');
+          try {
+            await fetch('https://api.telegram.org/bot' + encodeURIComponent(tgToken) + '/sendMessage', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chat_id: tgChat, text: text })
+            });
+          } catch (e) {}
+        }
+        cart = []; discount = 0; updateBag(); renderCart(); SoundFX.win();
+        document.getElementById('cartDrawer').classList.remove('open');
+        toast('Buyurtma ' + order.id + ' qabul qilindi');
+        switchView('orders');
+      });
+
+      const tokEl = document.getElementById('tgTokenInput');
+      const chatEl = document.getElementById('tgChatInput');
+      tokEl.value = tgToken; chatEl.value = tgChat;
+      document.getElementById('saveTgBtn').addEventListener('click', function () {
+        tgToken = tokEl.value.trim(); tgChat = chatEl.value.trim();
+        try { localStorage.setItem('overt_tg_token', tgToken); localStorage.setItem('overt_tg_chat', tgChat); } catch (e) {}
+        toast('Telegram sozlamalari saqlandi');
+      });
+      function renderOrders() {
+        const el = document.getElementById('ordersList');
+        if (!orders.length) { el.innerHTML = '<p class="muted">Hali buyurtma yo‘q.</p>'; return; }
+        el.innerHTML = orders.map(function (o) {
+          return '<div class="cart-item" style="margin-bottom:8px"><div><strong>'+o.id+' — '+o.who+'</strong><div class="muted" style="font-size:0.78rem">'+o.items.join(', ')+'</div><div class="muted" style="font-size:0.72rem">'+o.time+'</div></div><b>'+fmt(o.total)+'</b></div>';
+        }).join('');
+      }
+    })();
+  </script>
+</body>
+</html>
