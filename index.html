@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OVERT.UZ — Liquid Glass Onlayn Do'kon</title>
+  <style>
+    :root {
+      --bg: #07090b;
+      --bg-elev: #0f1318;
+      --topbar-bg: rgba(7, 9, 11, 0.78);
+      --surface: rgba(255, 255, 255, 0.06);
+      --surface-strong: rgba(255, 255, 255, 0.12);
+      --text: #f4f7f5;
+      --muted: #9aa6a0;
+      --border: rgba(255, 255, 255, 0.14);
+      --accent: #b8ff2c;
+      --accent-ink: #091103;
+      --glass-blur: blur(22px) saturate(165%);
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #eef2f0;
+      --bg-elev: #ffffff;
+      --topbar-bg: rgba(238, 242, 240, 0.82);
+      --surface: rgba(255, 255, 255, 0.72);
+      --surface-strong: rgba(255, 255, 255, 0.92);
+      --text: #0d1210;
+      --muted: #526059;
+      --border: rgba(13, 18, 16, 0.12);
+      --accent: #7ad800;
+      --accent-ink: #0b1402;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(184, 255, 44, 0.14), transparent 36%),
+        radial-gradient(circle at 86% 24%, rgba(64, 196, 255, 0.14), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 104px;
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    .glass {
+      background: var(--surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: 0.08em; font-size: 1.05rem; }
+    .brand-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    .theme-switch {
+      position: relative;
+      width: 82px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .theme-bubble {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 4px 16px rgba(184, 255, 44, 0.45);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-theme="light"] .theme-bubble { transform: translateX(42px); }
+
+    .icon-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .marquee {
+      overflow: hidden;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 900;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      padding: 8px 0;
+      text-transform: uppercase;
+    }
+    .marquee-track { display: flex; width: max-content; animation: marquee 22s linear infinite; }
+    .marquee-track span { padding-right: 36px; white-space: nowrap; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 18px; }
+    .page { display: none; animation: fadeIn 0.25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero {
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+    }
+
+    h1 { margin: 12px 0 10px; font-size: clamp(1.8rem, 4vw, 2.9rem); line-height: 1.05; }
+    .muted { color: var(--muted); }
+
+    .rack-wrap { border-radius: var(--radius-lg); padding: 16px; background: var(--surface); border: 1px solid var(--border); }
+    .rack-bar { height: 6px; border-radius: 999px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin-bottom: 14px; }
+    .rack-items { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 520px) { .rack-items { grid-template-columns: repeat(4, 1fr); } }
+
+    .hanger-card {
+      border-radius: 16px;
+      padding: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .hanger-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .hanger-title { font-size: 0.76rem; font-weight: 700; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hanger-price { font-size: 0.72rem; color: var(--accent); font-weight: 800; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; align-items: center; }
+    .chip {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+    .input, .select {
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .input { flex: 1; min-width: 180px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .card { border-radius: var(--radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+
+    .thumb {
+      height: 175px;
+      border-radius: 14px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .badge {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+    }
+
+    .swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      padding: 0;
+    }
+    .swatch.active { transform: scale(1.16); box-shadow: 0 0 0 2px var(--accent); }
+
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .price { font-weight: 900; font-size: 1rem; }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+    .game-box { border-radius: var(--radius-xl); padding: 20px; }
+    .game-hud { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .game-arena {
+      position: relative;
+      height: 390px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(184, 255, 44, 0.08), rgba(0, 0, 0, 0.35));
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+    .falling-item {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      user-select: none;
+    }
+    .basket {
+      position: absolute;
+      bottom: 12px;
+      width: 104px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 520px; border-radius: var(--radius-xl); padding: 20px; background: var(--bg-elev); border: 1px solid var(--border); }
+
+    .dock-wrap { position: fixed; left: 0; right: 0; bottom: 14px; z-index: 50; display: flex; justify-content: center; padding: 0 14px; pointer-events: none; }
+    .dock { pointer-events: auto; position: relative; display: grid; grid-template-columns: repeat(4, 1fr); width: min(520px, 100%); padding: 6px; border-radius: 999px; }
+    .dock-indicator {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 6px;
+      width: calc((100% - 12px) / 4);
+      border-radius: 999px;
+      background: var(--accent);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0;
+    }
+    .dock-btn { position: relative; z-index: 1; border: 0; background: transparent; color: var(--text); font-weight: 800; font-size: 0.82rem; padding: 10px 6px; border-radius: 999px; cursor: pointer; }
+    .dock-btn.active { color: var(--accent-ink); }
+
+    .toast {
+      position: fixed;
+      top: 74px;
+      right: 18px;
+      z-index: 90;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 900;
+      font-size: 0.85rem;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-dot"></span><span>OVERT.UZ</span></div>
+    <div class="top-actions">
+      <button id="soundToggle" class="icon-btn" type="button">🔊 Ovoz</button>
+      <button id="themeSwitch" class="theme-switch" type="button" aria-label="Tema">
+        <span class="theme-bubble"></span><span>🌙</span><span>☀️</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="marquee">
+    <div class="marquee-track">
+      <span>★ 32 MODEL • 190+ RANG VARIANTI • OVERSAYZ & KLASSIK • QO'L SOATLARI • PROMO: STYLE10 / VIP20 ★</span>
+      <span>★ 32 MODEL • 190+ RANG VARIANTI • OVERSAYZ & KLASSIK • QO'L SOATLARI • PROMO: STYLE10 / VIP20 ★</span>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <main class="container">
+    <section id="page-home" class="page active">
+      <div class="hero glass">
+        <div>
+          <span class="pill">Liquid Glass Drop 2026</span>
+          <h1>Uslub, rang va o'yin bitta do'konda.</h1>
+          <p class="muted">Ko'ylaklar, baggy va klassik shimlar, mexanik/xronograf soatlar va aksessuarlar. Har bir modelda 5–7 xil rang, ovoz effektlari va chegirma yutish o'yini.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+            <button id="heroCatalogBtn" class="btn primary" type="button">Katalogga o'tish</button>
+            <button id="heroGameBtn" class="btn" type="button">Promo-kod yutish</button>
+          </div>
+        </div>
+        <div class="rack-wrap">
+          <div class="rack-bar"></div>
+          <div id="hangerRack" class="rack-items"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-catalog" class="page">
+      <div class="controls">
+        <button class="chip active" data-cat="all" type="button">Barchasi (32)</button>
+        <button class="chip" data-cat="tops" type="button">Ko'ylaklar</button>
+        <button class="chip" data-cat="pants" type="button">Shimlar</button>
+        <button class="chip" data-cat="watches" type="button">Qo'l soatlari</button>
+        <button class="chip" data-cat="caps" type="button">Kepka & Aksessuar</button>
+      </div>
+      <div class="controls">
+        <button class="chip active" data-style="all" type="button">Barcha uslub</button>
+        <button class="chip" data-style="Oversayz" type="button">Oversayz</button>
+        <button class="chip" data-style="Klassik" type="button">Klassik</button>
+        <button class="chip" data-style="Streetwear" type="button">Streetwear</button>
+        <button class="chip" data-style="Sport" type="button">Sport</button>
+        <button class="chip" data-style="Minimal" type="button">Minimal</button>
+      </div>
+      <div class="controls">
+        <input id="searchInput" class="input" placeholder="Model nomi bo'yicha qidirish..." />
+        <select id="sortSelect" class="select">
+          <option value="default">Saralash: Tavsiya</option>
+          <option value="asc">Narx: Arzon → Qimmat</option>
+          <option value="desc">Narx: Qimmat → Arzon</option>
+        </select>
+      </div>
+      <div id="productGrid" class="grid"></div>
+    </section>
+
+    <section id="page-game" class="page">
+      <div class="game-box glass">
+        <div class="game-hud">
+          <div>
+            <h2 style="margin:0">Uslubni Tut</h2>
+            <small class="muted">100 ball = <b>STYLE10</b> (10%) • 250 ball = <b>VIP20</b> (20%)</small>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <span class="pill">Ball: <b id="scoreEl">0</b></span>
+            <span class="pill">Vaqt: <b id="timeEl">25</b>s</span>
+            <button id="startGameBtn" class="btn primary" type="button">Boshlash</button>
+          </div>
+        </div>
+        <div id="gameArena" class="game-arena">
+          <div id="basket" class="basket" style="left:40%">SAVAT</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-cart" class="page">
+      <div class="glass" style="border-radius:var(--radius-xl);padding:20px">
+        <h2 style="margin-top:0">Savat</h2>
+        <div id="cartItems"></div>
+        <div class="controls">
+          <input id="promoInput" class="input" placeholder="Promo-kod (STYLE10 yoki VIP20)" />
+          <button id="applyPromoBtn" class="btn primary" type="button">Qo'llash</button>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <span class="muted">Jami:</span>
+          <span id="cartTotal" class="price">0 so'm</span>
+        </div>
+        <button id="checkoutBtn" class="btn primary" style="width:100%;margin-top:14px" type="button">Buyurtma berish</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="row">
+        <h3 id="modalTitle" style="margin:0"></h3>
+        <button id="closeModal" class="btn" type="button">✕</button>
+      </div>
+      <div id="modalArtwork" class="thumb" style="margin:14px 0"></div>
+      <p id="modalMeta" class="muted" style="margin:0 0 10px"></p>
+      <div id="modalSwatches" class="swatches" style="margin-bottom:14px"></div>
+      <div class="row">
+        <span id="modalPrice" class="price"></span>
+        <button id="modalAddBtn" class="btn primary" type="button">Savatga qo'shish</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="dock-wrap">
+    <div class="dock glass">
+      <div id="dockIndicator" class="dock-indicator"></div>
+      <button class="dock-btn active" data-page="home" type="button">Asosiy</button>
+      <button class="dock-btn" data-page="catalog" type="button">Katalog</button>
+      <button class="dock-btn" data-page="game" type="button">O'yin</button>
+      <button class="dock-btn" data-page="cart" type="button">Savat (<span id="cartCount">0</span>)</button>
+    </div>
+  </nav>
+
+  <script>
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+      try { enabled = localStorage.getItem('overt_sound') !== 'off'; } catch (e) {}
+
+      function ensureCtx() {
+        try {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctx = new AC();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        } catch (e) {}
+        return ctx;
+      }
+
+      function tone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+        if (!enabled) return;
+        const c = ensureCtx();
+        if (!c) return;
+        try {
+          const now = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (e) {}
+      }
+
+      return {
+        click: () => tone(520, 0.06, 'triangle', 0.07),
+        tick: () => tone(780, 0.045, 'sine', 0.05),
+        theme: (light) => { tone(light ? 440 : 620, 0.12, 'sine', 0.06); tone(light ? 660 : 420, 0.14, 'sine', 0.05, 0.06); },
+        add: () => { tone(587, 0.09, 'triangle', 0.07); tone(880, 0.15, 'sine', 0.07, 0.07); },
+        catchItem: () => tone(920, 0.08, 'sine', 0.07),
+        bomb: () => tone(150, 0.22, 'sawtooth', 0.08),
+        win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, 'triangle', 0.08, i * 0.08)),
+        isEnabled: () => enabled,
+        toggle: () => {
+          enabled = !enabled;
+          try { localStorage.setItem('overt_sound', enabled ? 'on' : 'off'); } catch (e) {}
+          if (enabled) SoundFX.add();
+          return enabled;
+        }
+      };
+    })();
+
+    const PALETTE = {
+      black: ['#181a1d', 'Qora'],
+      white: ['#f3f5f7', 'Oq'],
+      slate: ['#4f5d6b', 'Grafit'],
+      navy: ['#1f355e', "To'q ko'k"],
+      olive: ['#556447', 'Zaytun'],
+      sand: ['#cbb696', 'Qum rang'],
+      burgundy: ['#6e2130', 'Bordo'],
+      cream: ['#ece4d3', 'Krem'],
+      steel: ['#8f9aa6', "Po'lat"],
+      gold: ['#c9a24d', 'Tilla'],
+      espresso: ['#4b3226', 'Kofe']
+    };
+
+    const CATALOG = [
+      { id: 1, name: 'Oversayz Futbolka', cat: 'tops', style: 'Oversayz', price: 185000, colors: ['
